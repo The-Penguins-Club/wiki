@@ -1,0 +1,168 @@
+---
+title: Package Managers
+description: How Linux installs and updates software, with apt, dnf, and pacman commands side by side, plus Flatpak, Snap, AppImage, and a warning about the AUR.
+sidebar:
+  order: 5
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+On Windows, you often download installers from websites. On Linux, you usually install software with a **package manager**. This page explains what that is and shows the everyday commands for the three biggest families of distros, plus universal formats like Flatpak.
+
+## What is a package manager?
+
+A **package** is a bundle containing a program, its files, and information about what else it needs. A **package manager** is the tool that:
+
+- Downloads packages from trusted online **repositories** (repos) run by your distro
+- Checks their digital signatures so you know they have not been tampered with
+- Installs any **dependencies** (other packages the program needs)
+- Updates **everything** on your system, from the kernel to your apps, with one command
+- Removes software cleanly
+
+Think of it as an app store for your whole system. Graphical software centers like GNOME Software, KDE Discover, and Linux Mint's Software Manager are friendly front ends on top of it.
+
+| Distro family | Package manager | Package format |
+| --- | --- | --- |
+| Debian, Ubuntu, Linux Mint, Pop!_OS | `apt` | `.deb` |
+| Fedora, RHEL, AlmaLinux, Rocky Linux | `dnf` | `.rpm` |
+| Arch Linux, Manjaro, EndeavourOS | `pacman` | `.pkg.tar.zst` |
+
+Installing and removing system packages needs administrator rights, so these commands start with `sudo`. Searching usually does not.
+
+## Everyday commands
+
+<Tabs syncKey="pkg">
+<TabItem label="apt (Debian/Ubuntu)">
+
+```bash
+sudo apt update              # refresh the list of available packages
+sudo apt upgrade             # install all available updates
+sudo apt install htop        # install a package
+sudo apt remove htop         # remove a package (keeps its system config files)
+sudo apt purge htop          # remove a package and its system config files
+sudo apt autoremove          # remove dependencies that are no longer needed
+apt search image editor      # search for packages
+apt show htop                # show details about a package
+apt list --installed         # list installed packages
+```
+
+Always run `apt update` before installing or upgrading, so apt knows about the latest versions.
+
+</TabItem>
+<TabItem label="dnf (Fedora)">
+
+```bash
+sudo dnf upgrade --refresh   # refresh metadata and install all updates
+sudo dnf install htop        # install a package
+sudo dnf remove htop         # remove a package
+sudo dnf autoremove          # remove dependencies that are no longer needed
+dnf search image editor      # search for packages
+dnf info htop                # show details about a package
+dnf list --installed         # list installed packages
+dnf provides /usr/bin/htop   # find which package provides a file
+```
+
+dnf refreshes its metadata automatically when it is old, so there is no separate "update the list" step.
+
+</TabItem>
+<TabItem label="pacman (Arch)">
+
+```bash
+sudo pacman -Syu             # refresh the database and upgrade everything
+sudo pacman -S htop          # install a package
+sudo pacman -R htop          # remove a package
+sudo pacman -Rs htop         # remove a package and its unneeded dependencies
+pacman -Ss image editor      # search the repositories
+pacman -Si htop              # show details about a package
+pacman -Q                    # list installed packages
+pacman -Qdt                  # list orphaned dependencies
+```
+
+Arch does not support partial upgrades. Before installing new packages, update the whole system with `sudo pacman -Syu`, and avoid running `pacman -Sy` on its own.
+
+</TabItem>
+</Tabs>
+
+### Quick comparison
+
+| Task | apt | dnf | pacman |
+| --- | --- | --- | --- |
+| Refresh package list | `apt update` | automatic (or `dnf makecache`) | `pacman -Sy` (only as part of `-Syu`) |
+| Upgrade everything | `apt upgrade` | `dnf upgrade` | `pacman -Syu` |
+| Install | `apt install pkg` | `dnf install pkg` | `pacman -S pkg` |
+| Remove | `apt remove pkg` | `dnf remove pkg` | `pacman -R pkg` |
+| Search | `apt search word` | `dnf search word` | `pacman -Ss word` |
+| Package info | `apt show pkg` | `dnf info pkg` | `pacman -Si pkg` |
+| Clean unused deps | `apt autoremove` | `dnf autoremove` | `pacman -Rns $(pacman -Qdtq)` |
+
+:::caution[Read before you confirm]
+Package managers show a summary and ask for confirmation before making changes. Read it. If a simple install or upgrade wants to **remove** many packages, or something important like your desktop, answer `n` and look for help first.
+:::
+
+## Universal package formats
+
+Distro repositories are the best source for most software. But sometimes you want a newer version, or an app your distro does not package. Universal formats work across distros.
+
+### Flatpak
+
+**Flatpak** is the most widely used universal format for desktop apps. Apps run in a **sandbox** with limited access to your system and bring their own libraries (shared "runtimes"), so they work the same on every distro. **[Flathub](https://flathub.org/)** is the main repository.
+
+```bash
+flatpak install flathub org.gimp.GIMP   # install an app
+flatpak run org.gimp.GIMP               # run it (or use your app menu)
+flatpak update                          # update all Flatpak apps
+flatpak list                            # list installed apps
+flatpak uninstall org.gimp.GIMP         # remove an app
+```
+
+To set up Flatpak and Flathub, see [After Installing](/getting-started/after-installing/#enable-flatpak-and-flathub). [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) is a handy app for viewing and changing Flatpak permissions.
+
+Watch for the "verified" badge on Flathub, which shows the app is published by its developers or an approved party. Unverified apps are packaged by community members.
+
+### Snap
+
+**Snap** is Canonical's universal format, used heavily on Ubuntu, where some apps (such as Firefox) are installed as snaps by default. Snaps can be desktop apps, command-line tools, or server software. The main store, the Snap Store, is run by Canonical.
+
+```bash
+snap find vlc
+sudo snap install vlc
+sudo snap refresh        # snaps also update automatically
+sudo snap remove vlc
+```
+
+Snap works on other distros too, but you have to install `snapd` first, and it is less common outside Ubuntu.
+
+### AppImage
+
+An **AppImage** is a single file that contains a whole app. There is nothing to install: download it, make it executable, and run it.
+
+```bash
+chmod +x SomeApp.AppImage
+./SomeApp.AppImage
+```
+
+AppImages are not sandboxed by default and usually do not update automatically. Only download them from the app's official website. Some AppImages need the FUSE library (`libfuse2`) to run, which newer distros may not include by default.
+
+## Which should I use?
+
+1. **Your distro's repositories first.** They are tested with your system and updated with everything else.
+2. **Flathub** for desktop apps that are missing or too old in your repos.
+3. **Snap** if you are on Ubuntu or the app is only offered that way.
+4. **AppImage or the developer's own repo** as a last resort, from official sources only.
+
+Avoid downloading random `.deb` or `.rpm` files from websites, and never run install scripts you have not read with `sudo`.
+
+## The AUR (Arch users)
+
+The **Arch User Repository (AUR)** is a huge collection of build scripts (**PKGBUILDs**) submitted by users. It has almost everything, but it is **not** official or vetted by Arch.
+
+:::danger[AUR packages are untrusted]
+Anyone can upload to the AUR, and malicious packages have appeared there. Before installing, read the PKGBUILD, check the package's votes, comments, and maintainer, and make sure it downloads from the official upstream source. AUR helpers like `yay` and `paru` are convenient, but they do not make packages safer. They are not supported by Arch, and you still need to review what you install.
+:::
+
+See the [AUR page on the Arch Wiki](https://wiki.archlinux.org/title/Arch_User_Repository) for how to build packages by hand.
+
+## Next steps
+
+- [Processes and Services](/linux/processes-and-services/)
+- [After Installing](/getting-started/after-installing/)

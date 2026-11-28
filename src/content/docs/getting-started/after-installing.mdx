@@ -1,0 +1,237 @@
+---
+title: After Installing
+description: First steps after installing Linux, including system updates, drivers, Flatpak and Flathub, the firewall, backups, and multimedia codecs.
+sidebar:
+  order: 5
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+You have installed Linux. Congratulations, penguin! This page covers the first things to do on a fresh desktop install so your system is up to date, safe, and ready for daily use. Commands are shown for the three big families: **apt** (Debian, Ubuntu, Linux Mint, Pop!_OS), **dnf** (Fedora), and **pacman** (Arch). Most steps can also be done in graphical apps.
+
+New to the terminal? Read [Command Line Basics](/linux/command-line-basics/) first. Commands starting with `sudo` run as administrator and ask for your password. Nothing is shown while you type it; that is normal.
+
+## Update the system
+
+The ISO you installed from may be weeks or months old. Install all updates first, then reboot.
+
+<Tabs syncKey="pkg">
+<TabItem label="apt (Debian/Ubuntu/Mint)">
+
+```bash
+sudo apt update
+sudo apt upgrade
+```
+
+`apt update` refreshes the list of available packages. `apt upgrade` installs the new versions.
+
+</TabItem>
+<TabItem label="dnf (Fedora)">
+
+```bash
+sudo dnf upgrade --refresh
+```
+
+</TabItem>
+<TabItem label="pacman (Arch)">
+
+```bash
+sudo pacman -Syu
+```
+
+On Arch, always update the whole system this way. Do not install packages after only refreshing the database (`pacman -Sy`), because partial upgrades are unsupported and can break things.
+
+</TabItem>
+</Tabs>
+
+You can also use the graphical updater: **Update Manager** on Linux Mint, **Software Updater** on Ubuntu, **GNOME Software** on Fedora, or **Discover** on KDE Plasma.
+
+Many laptops and peripherals can also get **firmware updates** through `fwupd` and the Linux Vendor Firmware Service. GNOME Software and Discover show these automatically, or you can run:
+
+```bash
+fwupdmgr refresh
+fwupdmgr update
+```
+
+Learn more about installing and managing software in [Package Managers](/linux/package-managers/).
+
+## Drivers
+
+Most drivers are built into the Linux kernel, so there is nothing to install. Intel and AMD graphics, most Wi-Fi cards, and most printers work out of the box.
+
+The main exception is **NVIDIA** graphics. You have two options:
+
+- **Open source driver** (Nouveau, plus the newer NVK for Vulkan): included by default. Fine for desktop use on many cards, but slower for gaming and heavy GPU work.
+- **NVIDIA's own driver:** better performance and features like CUDA. Install it through your distro's supported method, not from NVIDIA's website:
+  - **Linux Mint:** open **Driver Manager**.
+  - **Ubuntu:** open **Software & Updates > Additional Drivers**, or tick the third-party software option during install.
+  - **Pop!_OS:** use the NVIDIA ISO, which includes the driver.
+  - **Fedora:** enable the [RPM Fusion](https://rpmfusion.org/) repository and follow its NVIDIA guide.
+  - **Arch:** follow the [NVIDIA page on the Arch Wiki](https://wiki.archlinux.org/title/NVIDIA).
+
+:::note[Secure Boot and NVIDIA]
+With Secure Boot on, the NVIDIA kernel module must be signed. Some distros will ask you to create a password and then "enroll a MOK key" in a blue screen on the next reboot. Follow the prompts and enter that password, or the driver will not load.
+:::
+
+## Enable Flatpak and Flathub
+
+**Flatpak** is a way to install desktop apps that works the same on every distro. Apps run in a sandbox, bring their own libraries, and update separately from the system. **[Flathub](https://flathub.org/)** is the main Flatpak app store.
+
+- **Linux Mint** and **Pop!_OS**: Flatpak and Flathub are already set up.
+- **Fedora:** Flatpak is installed. To get the full Flathub catalogue, enable third-party repositories (offered on first boot, or in GNOME Software's settings).
+- **Ubuntu, Debian, Arch:** install Flatpak, then add Flathub.
+
+<Tabs syncKey="pkg">
+<TabItem label="apt (Debian/Ubuntu/Mint)">
+
+```bash
+sudo apt install flatpak
+```
+
+</TabItem>
+<TabItem label="dnf (Fedora)">
+
+```bash
+sudo dnf install flatpak
+```
+
+</TabItem>
+<TabItem label="pacman (Arch)">
+
+```bash
+sudo pacman -S flatpak
+```
+
+</TabItem>
+</Tabs>
+
+Then add the Flathub repository and restart your computer:
+
+```bash
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Now you can install apps from the Flathub website, your software center, or the terminal:
+
+```bash
+flatpak install flathub org.videolan.VLC
+```
+
+The [Flathub setup page](https://flathub.org/setup) has exact instructions for each distro, including how to add Flatpak support to your software center.
+
+## Turn on the firewall
+
+A **firewall** controls which network connections are allowed. On a desktop, the usual rule is: block unexpected incoming connections, allow outgoing ones.
+
+<Tabs syncKey="pkg">
+<TabItem label="apt (Debian/Ubuntu/Mint)">
+
+Ubuntu and Linux Mint include **ufw** (Uncomplicated Firewall). On Ubuntu it is installed but turned off, and it may be off on Mint too. On Debian, install it first with `sudo apt install ufw`.
+
+```bash
+sudo ufw enable
+sudo ufw status verbose
+```
+
+By default ufw denies incoming and allows outgoing connections. Linux Mint also has a graphical **Firewall Configuration** tool (gufw).
+
+</TabItem>
+<TabItem label="dnf (Fedora)">
+
+Fedora uses **firewalld**, which is installed and enabled by default. Check it with:
+
+```bash
+sudo firewall-cmd --state
+```
+
+Fedora Workstation's default zone is fairly permissive to avoid breaking desktop apps: it allows incoming connections on high-numbered ports (1025 and up). You can see the active rules with `sudo firewall-cmd --list-all`.
+
+</TabItem>
+<TabItem label="pacman (Arch)">
+
+Arch has no firewall enabled by default. One simple option is ufw:
+
+```bash
+sudo pacman -S ufw
+sudo systemctl enable --now ufw
+sudo ufw enable
+```
+
+</TabItem>
+</Tabs>
+
+:::caution[Working over SSH?]
+If you manage this machine remotely over SSH, allow SSH **before** enabling the firewall (`sudo ufw allow ssh`), or you will lock yourself out.
+:::
+
+For more ways to protect your system, see the [Security](/security/) section.
+
+## Set up backups
+
+Things go wrong: disks fail, laptops get lost, updates break, and everyone deletes the wrong file eventually. Set up backups now, while everything works. Two complementary tools:
+
+- **Timeshift** takes **system snapshots**, so you can roll back if an update or a change breaks your system. By default it does **not** back up your personal files. It comes preinstalled on Linux Mint and is available on most distros.
+- **Déjà Dup** (called **Backups** in GNOME) backs up your **personal files** (your home folder) to an external drive, a network share, or a cloud location, and can encrypt them. It is preinstalled on Ubuntu and available on Flathub.
+
+:::tip[The 3-2-1 rule]
+Keep **3** copies of important data, on **2** different kinds of storage, with **1** copy off-site (somewhere other than your home). A backup on the same disk as the original is not a real backup.
+:::
+
+For a deeper look at backup strategies and tools, see [Backups](/security/backups/) in the Security section.
+
+## Install multimedia codecs
+
+**Codecs** let your system play audio and video formats like H.264 and AAC. Some distros leave out codecs because of software patents or licensing, so some videos may not play at first.
+
+<Tabs syncKey="pkg">
+<TabItem label="apt (Debian/Ubuntu/Mint)">
+
+**Linux Mint:** tick "Install multimedia codecs" during installation, or use the **Install Multimedia Codecs** button in the Welcome Screen.
+
+**Ubuntu:** tick "Install third-party software" during installation, or run:
+
+```bash
+sudo apt install ubuntu-restricted-extras
+```
+
+**Debian:** the common codecs are in Debian's main repository. If a file will not play, install them with:
+
+```bash
+sudo apt install ffmpeg gstreamer1.0-libav
+```
+
+</TabItem>
+<TabItem label="dnf (Fedora)">
+
+Fedora ships only patent-free codecs. For full codec support, enable [RPM Fusion](https://rpmfusion.org/) (free and non-free) and follow its multimedia guide. It includes swapping Fedora's limited FFmpeg for the full build:
+
+```bash
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+```
+
+</TabItem>
+<TabItem label="pacman (Arch)">
+
+Arch packages codecs normally. Installing `ffmpeg` and the GStreamer plugin packages covers most formats:
+
+```bash
+sudo pacman -S ffmpeg gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
+```
+
+</TabItem>
+</Tabs>
+
+Apps installed from Flathub, and players like VLC and mpv, usually include their own codecs, so they work regardless.
+
+## A few more ideas
+
+- **Get to know your software center.** It is the easiest way to find and install apps.
+- **Check your privacy settings.** Look through location, telemetry, and app permissions. See [Privacy](/privacy/).
+- **Learn the terminal.** Start with [Command Line Basics](/linux/command-line-basics/).
+- **Do not install random scripts** from the internet with `sudo`. Prefer your distro's packages or Flathub.
+
+## Next steps
+
+- [Package Managers](/linux/package-managers/)
+- [Security](/security/)
+- [Linux Introduction](/linux/)

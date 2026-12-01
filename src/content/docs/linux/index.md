@@ -1,107 +1,105 @@
 ---
-title: "Linux Introduction"
-description: Introduction To Linux
+title: Linux Introduction
+description: What Linux is, how it differs from a distro, where it came from, and where it runs today.
 sidebar:
   order: 1
-  label: "[linux] Linux Introduction"
 ---
 
+This section teaches you how Linux works, from the kernel and distros up to the command line, files, permissions, software, and services. It is written for beginners, but intermediate users should find useful refreshers too.
 
-## What is Linux
+## What is Linux?
 
-Linux is an open source operating system kernel. It controls hardware and system
-resources. It connects applications with the machine.
+Linux is a free and open source operating system **kernel**. The kernel is the core of an operating system. It controls the hardware and system resources (CPU, memory, disks, network) and lets applications use them.
+
 Key points:
 
-- Free and open source
+- Free and open source, licensed under the GNU GPL version 2
 - Stable and secure
-- Runs on servers, desktops, mobile devices, and embedded systems
+- Runs on servers, desktops, phones, routers, and embedded devices
 
-## Linux vs Distro
+## Linux vs. a distro
 
-Linux means the kernel only. A distro is a full operating system built around that
-kernel.
+Strictly speaking, "Linux" is only the kernel. A **distribution** (or **distro**) is a complete operating system built around that kernel.
+
 A Linux distro includes:
 
-- Linux kernel
-- Package manager
-- System tools
-- Desktop environment or server setup
-Examples:
+- The Linux kernel
+- A package manager, for installing and updating software
+- System tools and libraries (many from the GNU project)
+- A desktop environment, or a minimal setup for servers
+
+Examples of distros:
+
 - Ubuntu
 - Debian
 - Fedora
 - Arch Linux
-Simple idea:
-- Linux = core
-- Distro = complete system
 
+The simple idea: **Linux is the core; a distro is the complete system.**
 
-## Linux Short Story
+## A short history
 
-In 1991, Linus Torvalds created Linux. He wanted a free Unix-like system. He
-shared the code online. Developers joined and improved it.
-Growth:
+In 1991, Linus Torvalds, then a student in Finland, started Linux as a hobby project. He wanted a free Unix-like kernel for his PC, and he shared the code online. Developers around the world joined in and improved it.
+
+Combined with tools from the GNU project, Linux became a full, free operating system. Over time it:
 
 - Became stable and widely used
-- Adopted by companies and organizations
-- Powers servers, cloud systems, and Android
+- Was adopted by companies, universities, and governments
+- Grew to power most servers, cloud systems, and Android phones
 
-## Linux Server vs Linux Desktop
+## Linux on servers vs. desktops
 
-### Linux Server
+### Linux servers
 
-Used to run services and manage networks.
-Features:
+Servers run services such as websites, databases, and file storage.
 
-- No graphical interface in most cases
-- Focus on performance and stability
-- Used for web servers, databases, and cloud
-Examples:
-- Ubuntu Server
-- CentOS Stream
-- Debian Server
+- Usually no graphical interface; you manage them from the command line, often over SSH
+- Focus on stability, performance, and long-term support
+- Used for web hosting, databases, and cloud infrastructure
 
-### Linux Desktop
+Examples: Debian, Ubuntu Server, Fedora Server, and Red Hat Enterprise Linux (RHEL) along with community rebuilds like AlmaLinux and Rocky Linux.
 
-Used for daily personal work.
-Features:
+### Linux desktops
 
-- Graphical interface
-- User friendly tools
-- Supports browsing, coding, media, and office work
-Examples:
-- Ubuntu Desktop
+Desktops are for daily personal work.
 
+- A graphical interface with windows, menus, and apps
+- Friendly tools for settings and software
+- Good for browsing, coding, media, office work, and gaming
 
-- Linux Mint
-- Fedora Workstation
+Examples: Ubuntu Desktop, Linux Mint, and Fedora Workstation.
 
-## Current Linux Desktop
+## The Linux desktop today
 
-Modern Linux desktops focus on usability and design.
-Popular environments:
+Modern Linux desktops focus on usability and polish. Popular **desktop environments** (the look and feel of your graphical session) include:
 
 - GNOME
 - KDE Plasma
-- XFCE
+- Xfce
+- Cinnamon
+
 Trends:
-- Better hardware support
-- Improved UI and performance
-- Growing support for gaming with Proton and Steam
 
-## Current Linux Server
+- Better hardware support out of the box
+- The move from the older X11 display system to Wayland
+- Easy app installs through Flatpak and Flathub
+- Much better gaming, thanks to Steam and Proton
 
-Linux dominates the server market.
-Used in:
+## Linux on servers today
+
+Linux runs the large majority of the world's servers and all of the world's top supercomputers. You will find it in:
 
 - Web hosting
-- Cloud platforms
+- Cloud platforms such as AWS, Google Cloud, and Azure
 - Data centers
-Trends:
-- Heavy use in cloud systems like AWS and Azure
-- Container tools like Docker and Kubernetes
-- Focus on security and scalability
+- Containers, with tools like Docker, Podman, and Kubernetes
 
+## In this section
 
+- [Command Line Basics](/linux/command-line-basics/): the terminal, the shell, and your first commands
+- [The Linux Filesystem](/linux/filesystem/): how directories are laid out and how disks are mounted
+- [Users and Permissions](/linux/users-and-permissions/): users, groups, `sudo`, and `chmod`
+- [Package Managers](/linux/package-managers/): installing and updating software with apt, dnf, pacman, and Flatpak
+- [Processes and Services](/linux/processes-and-services/): managing running programs and systemd services
 
+New to Linux entirely? Start with [Getting Started](/getting-started/).

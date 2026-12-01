@@ -1,0 +1,187 @@
+---
+title: Installing Linux
+description: A step-by-step guide to installing Linux, from downloading and verifying the ISO to writing a USB stick, booting it, and dual-booting safely with Windows.
+sidebar:
+  order: 4
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+This guide walks you through installing a desktop Linux distro on a real computer. The steps are the same for Linux Mint, Ubuntu, Fedora, Pop!_OS, Debian, and most others. Only the installer screens look a little different. If you have not picked a distro yet, read [Choosing a Distro](/getting-started/choosing-a-distro/) first.
+
+## The process at a glance
+
+<Steps>
+
+1. **Back up** everything you care about to an external drive or cloud storage.
+2. **Download** the distro's installer image (an `.iso` file) from its official website.
+3. **Verify** the download with a checksum, so you know it is complete and untampered.
+4. **Write** the ISO to a USB stick (8 GB or larger).
+5. **Boot** your computer from the USB stick using the boot menu.
+6. **Try** the live session to check that Wi-Fi, sound, and the display work.
+7. **Install**, choosing whether to erase the disk or install alongside another system.
+8. **Reboot**, remove the USB stick, and continue with [After Installing](/getting-started/after-installing/).
+
+</Steps>
+
+:::danger[Back up first]
+Installing an operating system can erase data, especially if you pick the wrong disk or partition. Back up your files before you start, even if you plan to dual-boot.
+:::
+
+## Download the ISO
+
+Always download from the distro's official website, for example [linuxmint.com](https://linuxmint.com/), [ubuntu.com](https://ubuntu.com/download/desktop), [fedoraproject.org](https://fedoraproject.org/), or [debian.org](https://www.debian.org/distrib/). Most computers today need the **64-bit x86** version (called `amd64` or `x86_64`, even on Intel CPUs). Only pick an ARM (`arm64`/`aarch64`) image if your computer has an ARM processor.
+
+On the same download page you will find a **checksum** file, often called `SHA256SUMS`, `sha256sum.txt`, or `CHECKSUM`. A checksum is a long string calculated from the file's contents. If even one byte of your download differs, the checksum will not match.
+
+## Verify the checksum
+
+Open a terminal in the folder where you saved the ISO and calculate its SHA-256 checksum:
+
+<Tabs>
+<TabItem label="Linux">
+
+```bash
+sha256sum linuxmint-22-cinnamon-64bit.iso
+```
+
+If you downloaded the checksum file into the same folder, you can let `sha256sum` compare for you:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+Use the checksum file's real name instead of `SHA256SUMS`. It prints `OK` next to the ISO's name if the checksum matches.
+
+</TabItem>
+<TabItem label="Windows">
+
+In PowerShell:
+
+```powershell
+Get-FileHash .\linuxmint-22-cinnamon-64bit.iso -Algorithm SHA256
+```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+shasum -a 256 linuxmint-22-cinnamon-64bit.iso
+```
+
+</TabItem>
+</Tabs>
+
+Replace the file name with your own. Compare the output with the value from the official checksum file. They must match exactly. If they do not, delete the ISO and download it again.
+
+:::note
+A checksum proves the file is intact. Many distros also sign their checksum files with a GPG key, which proves the checksum itself came from the distro. Your distro's download page explains how to check the signature if you want the extra assurance.
+:::
+
+## Write the ISO to a USB stick
+
+You cannot just copy the ISO onto the stick like a normal file. You need a tool that writes it so the computer can boot from it. **Writing erases everything on the USB stick.**
+
+| Tool | Runs on | Notes |
+| --- | --- | --- |
+| [Fedora Media Writer](https://fedoraproject.org/workstation/download) | Linux, Windows, macOS | Simple. Can download Fedora for you, or write any ISO you select. |
+| [balenaEtcher](https://etcher.balena.io/) | Linux, Windows, macOS | Simple three-step interface: select image, select drive, flash. |
+| [Ventoy](https://www.ventoy.net/) | Linux, Windows (to set up) | Install Ventoy on the stick once, then just copy ISO files onto it. Boot menu lets you pick one. Great for trying many distros. |
+| `dd` | Linux, macOS | Built-in command-line tool. Powerful and dangerous. |
+
+With any graphical tool the steps are similar:
+
+<Steps>
+
+1. Plug in the USB stick.
+2. Open the tool and select your ISO file.
+3. Select the USB stick as the target. Double-check it is the right device, by its name and size.
+4. Start writing and wait until it finishes and verifies.
+5. Eject the stick safely.
+
+</Steps>
+
+### Using dd (advanced)
+
+`dd` copies data block by block. It does exactly what you tell it, with no confirmation. If you give it the wrong device, it will overwrite that disk, including your system drive.
+
+:::danger[dd can wipe the wrong disk]
+Before running `dd`, check the device name very carefully. Run `lsblk` before and after plugging in the stick, and use the device that appeared, matching its size. Use the whole device (for example `/dev/sdb`), not a partition (`/dev/sdb1`). There is no undo.
+:::
+
+```bash
+lsblk
+```
+
+```bash
+sudo dd if=linuxmint-22-cinnamon-64bit.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+Replace `/dev/sdX` with your USB stick's device. `if` is the input file, `of` is the output device, and `conv=fsync` makes sure all data is written before `dd` exits.
+
+## Boot from the USB stick
+
+Your computer's firmware (**UEFI**, or on older machines **BIOS**) decides what to boot. To start from the USB stick:
+
+- **Use the one-time boot menu.** Restart and repeatedly press the boot menu key as the computer starts. Common keys are **F12**, **F11**, **F10**, **F8**, or **Esc**, depending on the manufacturer. Pick the USB stick from the list, often shown with "UEFI:" in front of its name.
+- **From Windows:** go to **Settings > System > Recovery > Advanced startup > Restart now**, then choose **Use a device**. If that option is missing, choose **Troubleshoot > Advanced options > UEFI Firmware Settings** and change the boot order there.
+- **Firmware setup:** the setup screen is usually opened with **F2**, **Del**, or **F1**. You can change the boot order there if the boot menu does not work.
+- **Intel Macs:** hold the **Option (⌥)** key while powering on.
+
+If you are unsure, search for your laptop or motherboard model plus "boot menu key".
+
+### Secure Boot
+
+**Secure Boot** is a UEFI feature that only allows signed boot software to start. Mainstream distros such as Ubuntu, Linux Mint, Fedora, and Debian boot with Secure Boot turned on, so you can usually leave it alone.
+
+If your USB stick does not show up or refuses to boot:
+
+- Check your distro's documentation on Secure Boot. Some smaller distros require turning it off.
+- Make sure you are booting the **UEFI** entry for the stick, not a "legacy" entry.
+- Ventoy needs a one-time key enrollment step on Secure Boot systems; follow its on-screen instructions.
+
+:::caution
+If your Windows drive uses BitLocker, changing Secure Boot or other firmware settings can make Windows ask for your BitLocker recovery key on the next boot. Have the key ready before you change anything (see [Dual-booting with Windows](#dual-booting-with-windows)).
+:::
+
+## Install
+
+Most desktop distros start a **live session** first. Take a few minutes to check Wi-Fi, sound, the touchpad, and screen brightness. Then click the **Install** icon on the desktop.
+
+The installer will ask for your language, keyboard layout, time zone, and a username and password. The important choice is **how to use the disk**:
+
+- **Erase disk and install:** the simplest option. It deletes everything on the selected disk, including other operating systems, and sets everything up for you.
+- **Install alongside** another system: offered by some installers (such as Ubuntu and Linux Mint) when they detect Windows. They shrink an existing partition and add Linux next to it. Read the dual-boot section below first.
+- **Manual partitioning** (called "Something else", "Custom", or "Advanced"): you choose partitions yourself. Useful for experts and for installing on a second drive.
+
+:::tip[Turn on disk encryption]
+Most installers offer to **encrypt** the disk (using LUKS). On a laptop, this keeps your files safe if it is lost or stolen. You will type a passphrase at every boot. Do not forget it: without it, your data cannot be recovered.
+:::
+
+When the install finishes, restart and remove the USB stick when asked.
+
+## Dual-booting with Windows
+
+**Dual-booting** means having Windows and Linux on the same computer and choosing one at startup. It works well, but it is the riskiest kind of install, so prepare carefully.
+
+<Steps>
+
+1. **Back up your files.** Resizing partitions can fail. Have a copy of everything important somewhere else.
+2. **Save your BitLocker recovery key.** Many Windows 11 computers encrypt the drive by default (BitLocker or "Device encryption"). Find your recovery key in your Microsoft account, or in Windows by searching for "Manage BitLocker". Write it down or store it off the computer. Changes to firmware or the boot process can trigger a request for this key, and without it you can lose access to Windows.
+3. **Shrink Windows from Windows.** Open **Disk Management** (right-click the Start button), right-click your Windows partition (usually `C:`), and choose **Shrink Volume** to free space for Linux. The Linux installer cannot safely resize a BitLocker-encrypted partition.
+4. **Disable Fast Startup.** Fast Startup leaves Windows half-hibernated, which can lock the Windows partition and cause problems for Linux. Go to **Control Panel > Hardware and Sound > Power Options > Choose what the power buttons do > Change settings that are currently unavailable**, untick **Turn on fast startup**, and save.
+5. **Install Linux into the free space.** Choose "Install alongside Windows" if offered, or use manual partitioning and install into the unallocated space only. Never delete or format the Windows partitions or the EFI System Partition.
+6. **Pick your OS at boot.** After installing, a boot menu (usually GRUB) lets you choose Linux or Windows.
+
+</Steps>
+
+:::note
+If you have two drives, installing Linux on its own separate drive is the safest way to dual-boot. Each system keeps its own disk.
+:::
+
+If Windows shows the wrong time after booting Linux, that is because Windows and Linux store the hardware clock differently by default. Your distro's documentation explains the fix.
+
+## Next steps
+
+- [After Installing](/getting-started/after-installing/): updates, drivers, apps, firewall, and backups
+- [Command Line Basics](/linux/command-line-basics/)
